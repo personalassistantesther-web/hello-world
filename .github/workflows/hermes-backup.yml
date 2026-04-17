@@ -1,0 +1,32 @@
+name: Daily Hermes Backup
+
+on:
+  schedule:
+    # Run daily at 3:00 AM UTC
+    - cron: '0 3 * * *'
+  workflow_dispatch:
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v4
+      
+    - name: Create backup metadata
+      run: |
+        mkdir -p backups/$(date +%Y-%m-%d)
+        echo "Backup created: $(date)" > backups/last_backup.txt
+        echo "Backup time: $(date +%Y-%m-%d_%H-%M-%S)" >> backups/last_backup.txt
+        
+    - name: Configure Git
+      run: |
+        git config user.name "Hermes Backup"
+        git config user.email "backup@hermes.local"
+        
+    - name: Commit and push backup
+      run: |
+        git add -A
+        git commit -m "Daily Hermes backup: $(date +%Y-%m-%d)" || echo "No changes to commit"
+        git push || echo "Nothing to push"
